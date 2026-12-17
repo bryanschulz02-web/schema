@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#131519">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hybride">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Hybride Schema</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#131519;--card:#1b1e23;--card2:#23272d;--line:#2d3238;
+  --ink:#eef1f4;--mut:#939ba6;--faint:#5d646d;
+  --acc:#7fb9e6;--acc2:rgba(127,185,230,.14);
+  --grn:#8fdca8;--grn2:rgba(143,220,168,.14);--red:#f4939c;--red2:rgba(244,147,156,.14);
+  --on:#101820;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 92px);
+  max-width:620px;margin:0 auto}
+.bg{position:fixed;inset:0;z-index:-1;background:var(--bg)}
+.dy b,.rw b,.big,.cell,.metric b,.ex .sr,.tile b,.av b,.kv span:last-child,.r,.sc-foot{font-variant-numeric:tabular-nums}
+
+/* type */
+.eyebrow{font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.16em;margin:0 0 8px}
+h1{font-size:30px;line-height:1.05;letter-spacing:.005em;font-weight:800;margin:0 0 6px;text-transform:uppercase}
+.lead{color:var(--mut);margin:0 0 22px;font-size:14.5px}
+h2.sec{font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.16em;margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h2.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.foot{font-size:13px;color:var(--mut);margin:10px 2px 0;line-height:1.5}
+.acc{color:var(--acc)}
+
+/* kaarten */
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:15px 16px;min-height:58px}
+.list>*+*{border-top:1px solid var(--line)}
+.row.tap{cursor:pointer}.row.tap:active{background:var(--card2)}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:700;letter-spacing:-.005em}
+.row .s{font-size:13px;color:var(--mut);margin-top:2px}
+.row .r{font-size:14px;color:var(--ink);font-weight:700;white-space:nowrap}
+.chev{width:7px;height:7px;border-right:2px solid var(--faint);border-top:2px solid var(--faint);transform:rotate(45deg);flex:none}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px}
+.kv span:first-child{color:var(--mut);flex:none;font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.kv span:last-child{text-align:right;font-weight:650}
+.step{padding:14px 16px}
+.step small{display:block;font-size:11px;color:var(--mut);margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+
+/* check */
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid #3a3a40;flex:none;position:relative;cursor:pointer;margin:-5px;padding:5px;background-clip:content-box;box-sizing:content-box}
+.ck.on{background:var(--grn);border-color:var(--grn);background-clip:border-box}
+.ck.on:after{content:"";position:absolute;left:9px;top:4px;width:6px;height:12px;border-right:2.6px solid var(--on);border-bottom:2.6px solid var(--on);transform:rotate(45deg)}
+.isdone .t,.isdone .sc-title{color:var(--mut)}
+
+/* home */
+.hello{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+.hello .dt{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.14em;text-align:right;padding-bottom:6px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);margin:6px 0 20px;border-bottom:1px solid var(--line)}
+.dy{border:0;background:none;color:var(--mut);font:inherit;padding:6px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;position:relative}
+.dy small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.dy b{font-size:19px;font-weight:700;color:var(--mut);letter-spacing:-.02em}
+.dy.today small{color:var(--ink)}
+.dy.on b,.dy.on small{color:var(--ink)}
+.dy:after{content:"";height:3px;width:60%;margin-top:7px;border-radius:3px 3px 0 0;background:transparent}
+.dy.on:after{background:var(--acc)}
+.dots{display:flex;gap:4px;height:6px}
+.dots i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1.4px #46464c}
+.dots i.f{background:var(--grn);box-shadow:none}
+.rings{display:flex;justify-content:space-around;align-items:flex-start;padding:6px 0 4px;margin-bottom:6px}
+.rg{display:flex;flex-direction:column;align-items:center;gap:10px}
+.rg span{font-size:10.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.14em}
+.rw{position:relative;width:98px;height:98px}
+.rw svg{transform:rotate(-90deg);width:100%;height:100%}
+.rt{fill:none;stroke:var(--card2);stroke-width:7}
+.rv{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .5s}
+.rw b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800;letter-spacing:-.03em}
+.rw b small{font-size:12px;color:var(--mut);font-weight:600;margin-left:1px;margin-top:5px}
+.chip{display:inline-flex;align-items:center;gap:9px;padding:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;cursor:pointer;margin:0 0 4px;color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.chip em{font-style:normal;color:var(--mut);font-weight:600}
+.dayhead{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}
+.dayhead b{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--mut)}
+.load{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;padding:4px 10px;border-radius:99px}
+.load.h{background:var(--red2);color:var(--red)}
+.load.e{background:var(--grn2);color:var(--grn)}
+.load.r{background:var(--card2);color:var(--mut)}
+.act{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;cursor:pointer;overflow:hidden}
+.act:active{background:var(--card2)}
+.act .bar{align-self:stretch;width:4px;flex:none;border-radius:0 3px 3px 0}
+.act .am{flex:1;min-width:0}
+.act .am small{display:block;font-size:10.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.14em;margin-bottom:5px}
+.sc-title{font-size:21px;font-weight:750;letter-spacing:-.02em;line-height:1.12}
+.act .am span{display:block;color:var(--mut);font-size:13.5px;margin-top:3px}
+.av{text-align:right;flex:none}
+.av b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.av small{font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.14em}
+.act.isdone .bar{background:var(--grn)!important}
+.rest{padding:20px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.rest b{font-size:20px;letter-spacing:-.02em;font-weight:750}.rest p{color:var(--mut);margin:6px 0 0;font-size:14px}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tile{padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.tile:active{background:var(--card2)}
+.tile b{display:block;font-size:40px;line-height:1;font-weight:800;letter-spacing:-.04em;margin-bottom:12px}
+.tile span{display:block;font-weight:750;text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+.tile small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* detail */
+.metrics{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.metric{padding:16px;border-top:1px solid var(--line)}
+.metric:nth-child(-n+2){border-top:0}
+.metric:nth-child(odd){border-right:1px solid var(--line)}
+.metric small{display:block;font-size:10.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.14em;margin-bottom:6px}
+.metric b{font-size:22px;font-weight:800;letter-spacing:-.025em;line-height:1.15;display:block}
+.metric.wide{grid-column:1/3;border-right:0}
+.steps{margin:2px 0 0}
+.stp{display:flex;gap:14px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;position:relative;overflow:hidden}
+.stp:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acc)}
+.stp small{display:block;font-size:10.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.14em;margin-bottom:4px}
+.stp div{font-size:15.5px}
+.ban{padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--acc);background:var(--acc2);border-radius:4px 14px 14px 4px}
+.ban small{display:block;font-size:10.5px;color:var(--acc);margin-bottom:5px;font-weight:800;text-transform:uppercase;letter-spacing:.14em}
+.ban div{font-size:14.5px}.ban div+div{margin-top:6px}
+.blk{margin-top:26px}
+.blk h3{font-size:13px;font-weight:800;margin:0 2px 3px;text-transform:uppercase;letter-spacing:.1em}
+.blk p{font-size:13px;color:var(--mut);margin:0 2px 10px}
+.ex{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:3px 12px;padding:15px 16px}
+.ex .nr{color:var(--faint);font-weight:800;padding-top:2px;font-size:14px}
+.ex .nm{font-weight:700;letter-spacing:-.01em;line-height:1.3;font-size:16.5px}
+.ex .sr{align-self:start;font-weight:800;font-size:18px;letter-spacing:-.03em;white-space:nowrap;text-align:right}
+.ex .mt{grid-column:2/4;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.ex .nt{grid-column:2/4;font-size:13.5px;color:#b9b9c0}
+.chg{color:var(--acc);font-weight:800}
+.ss{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:4px 14px 14px 4px;margin-top:12px;background:var(--card);overflow:hidden}
+.ss .sshead{padding:12px 16px 0;font-size:10.5px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.16em}
+.ss>*+*{border-top:1px solid var(--line)}
+.btn{display:block;width:100%;padding:16px;border-radius:99px;border:0;font:inherit;font-size:13.5px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;background:#e6eaef;color:var(--on);margin-top:26px;cursor:pointer}
+.btn.alt{background:var(--grn2);color:var(--grn)}
+
+/* periode */
+.tlb{margin-bottom:18px}
+.tlb .tl{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em}
+.tlb .tl span{color:var(--mut);font-weight:600;font-size:12px;text-transform:none;letter-spacing:0}
+.tlr{display:grid;gap:5px}
+.cell{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--card);color:var(--faint);border:1px solid var(--line)}
+.cell.p{background:var(--acc2);color:var(--acc);border-color:transparent}
+.cell.n{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.cell.d{border-style:dashed;border-color:#4a4a52}
+.cell.n.d{border-style:solid;border-color:var(--acc)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mut);margin:2px 2px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.big{display:flex;align-items:baseline;gap:10px;margin:0 0 4px}
+.big b{font-size:72px;line-height:1;font-weight:800;letter-spacing:-.05em}
+.big span{font-size:14px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+select.ds{font:inherit;font-size:15px;font-weight:600;color:var(--ink);color-scheme:dark;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 8px;min-width:0;width:100%}
+.dsel{display:grid;grid-template-columns:.8fr 1.5fr 1fr;gap:8px;margin-top:8px}
+input.date{font:inherit;font-size:15px;font-weight:600;color:var(--ink);color-scheme:dark;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:150px;min-width:0;flex:none}
+textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.step input[type=file]{font:inherit;font-size:14px;max-width:100%;color:var(--mut)}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--acc);color:var(--on);margin-left:8px;vertical-align:1px;font-style:normal;text-transform:uppercase;letter-spacing:.1em}
+ul{margin:0;padding:12px 16px 12px 34px}li{margin:8px 0;font-size:15px}
+
+/* navigatie */
+.glass{background:rgba(24,24,27,.94);border:1px solid var(--line)}
+.back{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5;display:inline-flex;align-items:center;gap:8px;border-radius:99px;
+  padding:8px 14px 8px 10px;font:inherit;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--ink);cursor:pointer;margin-bottom:18px}
+.back:before{content:"";width:7px;height:7px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);margin-left:3px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;padding:0 8px calc(env(safe-area-inset-bottom) + 0px);z-index:10;background:rgba(19,21,25,.94);border:0;border-top:1px solid var(--line);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:0}
+nav button{flex:1;border:0;background:none;color:var(--faint);font:inherit;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;padding:18px 0 17px;cursor:pointer;position:relative}
+nav button.on{color:var(--ink)}
+nav button.on:before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;background:var(--acc);border-radius:0 0 3px 3px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:20;padding:11px 18px;border-radius:99px;font-size:13px;font-weight:700;transition:all .25s;white-space:nowrap;background:#e6eaef;color:var(--on);border:0}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.fade{animation:f .25s ease both}
+@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div id="app"></div>
+<div id="toast"></div>
+<nav id="nav"></nav>
+
+<script>
+
+"use strict";
+/* ================= DATA: standaard schema (Bryan) ================= */
+const DAYS=["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag","Zondag"];
+const SHORT=["Ma","Di","Wo","Do","Vr","Za","Zo"];
+const LOADTXT={h:"Hard",e:"Easy",r:"Rust"};
+
+const CARDIO_BASE=[
+ {id:"c-ma",day:0,when:"Ochtend",type:"Hardlopen",title:"VO2max-intervallen",sub:"Reactieve primer",dur:"45–50 min",
+  stats:[["Afstand","8–10 km"],["Tempo intervallen","4:15–4:25 /km"],["Zone","Z4–5 · 90–95% HFmax"],["RPE","8,5"]],
+  steps:[["Warming-up","10 min rustig inlopen (Z2) + 4 × 15 sec strides + 2 × 10 pogo hops (stijve enkels, minimaal grondcontact)"],
+         ["Kern","6 × 800 m. Week 1–2: 4 × 800 m"],
+         ["Herstel","2 min rustig dribbelen tussen de intervallen"],
+         ["Cooling-down","10 min rustig uitlopen (Z1–2)"]],
+  note:"Houd minimaal 6 uur tussen deze loop en de avondkrachtsessie. Eet direct na de loop een koolhydraat- en eiwitrijke maaltijd."},
+ {id:"c-di",day:1,when:"Dag",type:"Indoor fiets",title:"Zone 2 duurprikkel",sub:"Aeroob, lage impact",dur:"45–60 min",
+  stats:[["Zone","Z2 · 65–72% HFmax"],["RPE","4–5"],["Cadans","85–95 rpm"]],steps:[],
+  note:"Doel: mitochondriale opbouw en actief herstel zonder excentrische spierschade in de benen."},
+ {id:"c-do",day:3,when:"Dag",type:"Hardlopen",title:"Rustige Zone 2",sub:"Herstel · of fietsen",dur:"35–40 min",
+  stats:[["Afstand","6–7 km"],["Tempo","5:35–6:05 /km"],["Zone","Z2 · 65–75% HFmax"],["RPE","3–4"]],
+  steps:[["Gevoel","Volledig praattempo"]],
+  note:"Autoregulatie: voelen schenen, kuiten of hamstrings stijf na woensdag, wissel dan zonder aarzeling naar 45 min indoor fietsen in Zone 1–2."},
+ {id:"c-vr",day:4,when:"Ochtend",type:"Hardlopen",title:"Tempo / Threshold",sub:"Lactaatdrempel",dur:"~45 min",
+  stats:[["Afstand","8–9 km"],["Tempo kern","4:35–4:45 /km"],["Zone","Z4 · 85–88% HFmax"],["RPE","7,5–8, comfortabel hard"]],
+  steps:[["Warming-up","10 min rustig inlopen (Z2) + 3 × 15 sec strides"],
+         ["Kern","2 × 12 min. Week 1–2: 2 × 10 min. Bouw op richting 25 min aan één stuk"],
+         ["Herstel","2–3 min rustig dribbelen tussen de blokken"],
+         ["Cooling-down","10 min rustig uitlopen (Z1–2)"]],
+  note:"Minimaal 6 uur tussen de loop en de avondkrachtsessie. Lukt dubbel niet, verplaats Upper B dan naar zaterdagmiddag."},
+ {id:"c-za",day:5,when:"Dag",type:"Hardlopen",title:"Long Run",sub:"Aeroob volume",dur:"60–75 min",
+  stats:[["Afstand","10–13 km"],["Tempo","5:35–6:05 /km"],["Zone","Strikt Z2 · 65–75% HFmax"],["RPE","4–5"]],
+  steps:[["Instap","Week 1–2: start op 55–60 min"]],
+  note:"Doel: uitbouwen van de aerobe motor en peesbelastbaarheid op langere duur."}
+];
+
+const KRACHT_BASE=[
+ {id:"k-a",day:0,when:"Avond",title:"Upper A",sub:"Bovenborst, bovenrug & schouders",dur:"45–50 min",
+  blocks:[{ex:[
+   ["1","Incline Barbell of Dumbbell Press (30°)","Primair anker","3","6–8","RIR 1–2","2,5–3 min","Gecontroleerde excentrische fase, explosief uitstoten."],
+   ["2","Chest-Supported Wide-Grip Row (T-bar/machine)","Selectief 2-set","2","8–10","RIR 0–1","2 min","Borststeun spaart onderrug voor woensdag."],
+   ["3","Unilaterale Cable Lateral Raise (polshoogte)","Schouderprioriteit","4 (+1)","10–14","RIR 0–1","90 sec","Start zwakke zijde, match reps. +1 extra set (12–15 reps) alleen zwakke zijde."],
+   ["4","Weighted Pull-Ups (neutraal of geproneerd)","Primair anker","3","6–8","RIR 1–2","2,5 min","Volledige stretch onderin, borst naar de stang."],
+   ["5","Low-to-High Cable Fly","Selectief 2-set","2","12–15","RIR 0–1","90 sec","Focus op bovenborst en maximale spanning bovenin."],
+   ["6","Rear Delt Cable Fly (45° kruislings)","Schouderprioriteit","3","12–15","RIR 0–1","75 sec","Schouderbladen stil houden, trekken vanuit achterste delts."],
+   {ss:[
+    ["7a","Overhead Cable Triceps Extension","Selectief 2-set","2","10–12","RIR 0–1","30 sec","Direct door naar 7b."],
+    ["7b","EZ-Bar Curl","Selectief 2-set","2","10–12","RIR 0–1","90 sec","Volledige extensie onderin, niet zwaaien."]]}
+  ]}]},
+ {id:"k-lo",day:2,when:"Dag",title:"Lower",sub:"Plyometrie, maximale kracht & delt micro-dosis",dur:"55–60 min",
+  pre:"Warming-up: 5 min fietsen of dynamische mobiliteit (enkels, heupen, hamstrings) + 2 opwarmsets op lichte belasting.",
+  blocks:[
+   {t:"Deel 1 · Explosieve power & peesstijfheid",n:"15 min, volledig fris beginnen. Stop zodra de afzetsnelheid daalt.",ex:[
+    ["1","Double-Leg Pogo Hops","Plyometrie","3","10–12 contacten","100% intentie","90 sec","Stijve enkels, grond zo kort mogelijk raken (“hete vloer”)."],
+    ["2","Standing Broad Jump","Plyometrie","4","3","100% intentie","2 min","Volledige reset per sprong, maximale horizontale afstand."],
+    ["3","Box Jump","Plyometrie","3","3–4","100% intentie","2 min","Zacht landen in halve squat, altijd naar beneden stappen."]]},
+   {t:"Deel 2 · Maximale neurale kracht & peesbelasting",n:"Geen spierfalen.",ex:[
+    ["4","Trap Bar Deadlift (hoge handvatten)","Max kracht","4","4","RIR 2–3 · RPE 7,5–8","3 min","Explosieve intentie omhoog, nooit grinden."],
+    ["5","Bulgarian Split Squat","Kracht unilateraal","3","6 per been","RIR 2","2 min","Stabiliteit + maximale kracht per been."],
+    ["6","Nordic Hamstring Curl (of Seated Leg Curl)","Peespreventie","3","6–8","RIR 2","2 min","Gecontroleerd excentrisch, beschermt hamstrings op hoge snelheid."],
+    ["7","Standing Calf Raise","Peesstijfheid","3","8–10","RIR 1–2","90 sec","Zwaar. 2 sec pauze op volledige rek, explosief omhoog."]]},
+   {t:"Deel 3 · Esthetische micro-dosis",n:"Nul beenbelasting.",ex:[
+    ["8","Unilaterale Cable Lateral Raise","Schouderprioriteit","3 (+1)","12–15","RIR 0–1","75 sec","Start zwakke zijde, +1 extra set zwakke zijde."]]}
+  ]},
+ {id:"k-b",day:4,when:"Avond",title:"Upper B",sub:"Lats, schouderbreedte, bovenborst & armen",dur:"45–50 min",
+  blocks:[{ex:[
+   ["1","Incline Dumbbell Press (30–45°)","Primair anker","3","8–10","RIR 1–2","2,5 min","Diepe stretch onderin, gecontroleerd tempo."],
+   ["2","Single-Arm Cable Lat Pulldown","Selectief 2-set","2","8–10","RIR 0–1","2 min","Iliac-focus: trek elleboog richting heup."],
+   ["3","Lean-Away Dumbbell Lateral Raise","Schouderprioriteit","4","12–15","RIR 0–1","75 sec","Start zwakke zijde, match reps met sterke zijde."],
+   ["4","Wide-Grip Cable Row (ellebogen hoog)","Selectief 2-set","2","10–12","RIR 0–1","2 min","Focus op bovenrug, rhomboïden en achterste schouders."],
+   ["5","Machine Incline Press (of Weighted Dips)","Selectief 2-set","2","8–10","RIR 0–1","2 min","Hoge stabiliteit, veilig dicht bij spierfalen trainen."],
+   ["6","Chest-Supported Rear Delt Row (of Reverse Pec Deck)","Schouderprioriteit","3","12–15","RIR 0–1","75 sec","Constante spanning zonder momentum."],
+   {ss:[
+    ["7a","Incline Dumbbell Curl","Selectief 2-set","2","10–12","RIR 0–1","30 sec","Lange bicepskop op maximale rek, direct door naar 7b."],
+    ["7b","Cable Triceps Pushdown","Selectief 2-set","2","10–12","RIR 0–1","90 sec","Ellebogen gefixeerd naast het lichaam."]]}
+  ]}]}
+];
+const BLOK=[
+ {n:1,weken:8,w:"1–8",focus:"Fundament & peesstijfheid",km:"28 → 35 km/wk (+45–60 m fiets)",run:"800 m @ 4:15–4:25 /km, tempo @ 4:35–4:45 /km",kr:"Schema zoals beschreven (extensieve plyo, selectief 2-set)",goal:"~21:30"},
+ {n:2,weken:8,w:"9–16",focus:"Drempel & kracht-snelheid",km:"35 → 42 km/wk (+45 m fiets)",run:"1000 m @ 4:05–4:10 /km, tempo @ 4:15–4:20 /km",kr:"Intensieve plyo (depth drops, single-leg hops), bovenlichaam op 85–90% volume",goal:"~20:30"},
+ {n:3,weken:8,w:"17–24",focus:"Sub-20 piek & hybride basis",km:"Piek 40–45 km/wk, laatste 2 weken taper (−30%)",run:"Intervallen @ 3:55–4:00 /km",kr:"Kracht op onderhoud (ankers naar 2 sets @ RIR 2–3), plyo scherp en laag volume",goal:"Sub-20:00"}
+];
+
+const DEFAULT_PLAN={v:1,naam:"Bryan · Hybride",gebruiker:"Bryan",profiel:"Bryan · 24 jaar · 183 cm · ~76 kg",adapt:true,
+ belasting:["h","e","h","e","h","e","r"],
+ rust:{activiteit:"Volledige trainingsrust, licht wandelen, optioneel 10–15 min mobiliteit (heupflexoren, enkels, thoracale wervelkolom)",focus:"Slaap, eiwitten en glycogeen aanvullen richting maandag"},
+ blokken:BLOK,cardio:CARDIO_BASE,kracht:KRACHT_BASE,
+ info:[
+  {titel:"Doelen",rijen:[["Esthetiek","Droog, atletisch hybride fysiek (~10–12% vet)"],["Focus","Schouders, bovenrug/lats, bovenborst, benen"],["5 km","22:30–23:00 → sub-20:00"],["Hyrox","Sub-1:10, doorgroei sub-1:00"]]},
+  {titel:"Selectief 2-set model",rijen:[["Primair anker","3 sets · RIR 1–2. Incline press, weighted pull-ups"],["Selectief 2-set","2 sets · RIR 0–1. Machines, kabels, ondersteunde rows, armen"],["Schouderprioriteit","3–4 sets · RIR 0–1. Laterale en achterste delts, 3× per week"],["Explosiviteit & plyo","3–4 sets · 100% intentie, 3–5 reps. Fris starten, stop als afzetsnelheid daalt"],["Onderlichaam & pezen","3–4 sets · RIR 2–3, RPE 7,5–8"]]},
+  {titel:"Vaste protocollen",punten:[
+   "Asymmetrie (zijdelts): begin elke unilaterale lateral raise met de zwakkere zijde tot RIR 0–1 en doe met de sterkere zijde exact evenveel reps. Maandag en woensdag: +1 extra set (12–15 reps) alleen voor de zwakke zijde.",
+   "Dubbele dagen (ma & vr): minimaal 6 uur tussen loop en krachtsessie. Eet direct na de loop koolhydraten en eiwit.",
+   "Flexibiliteit: lukt vrijdag dubbel niet, verplaats Upper B naar zaterdagmiddag. Houd maandag bij voorkeur geconsolideerd.",
+   "Instapvolume week 1–2: ~26–28 km/week (4 × 800 m ma, 2 × 10 min tempo vr, 55 min long run za), daarna opbouwen naar 35–42 km/week."]},
+  {titel:"Periodisering · 24 weken",blokken:true},
+  {titel:"Deload · week 4 & 8 van elk blok",rijen:[["Hardlopen","Weekvolume −25–30%. Behoud korte prikkels op tempo, halve duur."],["Plyometrie","Geen intensieve sprongen, alleen lichte pogo hops als warming-up."],["Kracht","Halveer het aantal werksets (1–2) op hetzelfde gewicht met RIR 3."]]}
+ ]};
+
+/* ================= STATE ================= */
+const KEY="hybride.state.v1";
+let S={start:"",done:{},plan:null};
+(function(){
+  let q=null;
+  try{q=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(q&&typeof q==="object"){S.start=q.start||"";S.done=(q.done&&typeof q.done==="object")?q.done:{};S.plan=q.plan||null}
+  // migratie: eerder handmatig gekozen blok/week omzetten naar een startdatum
+  if(!S.start&&q&&q.blok&&((q.blok-1)*8+(q.week||1))>1){
+    const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((q.blok-1)*8+(q.week||1)-1)*7);
+    S.start=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const PLAN=()=>S.plan||DEFAULT_PLAN;
+const hasBlokken=()=>{const p=PLAN();return Array.isArray(p.blokken)&&p.blokken.length>0};
+const adaptOn=()=>!!PLAN().adapt&&hasBlokken();
+
+/* ================= PERIODE (altijd automatisch) ================= */
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function parseD(s){const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function today0(){const d=new Date();d.setHours(0,0,0,0);return d}
+const blokLen=b=>parseInt(b.weken)||8;
+function totalWeeks(){const p=PLAN();return hasBlokken()?p.blokken.reduce((a,b)=>a+blokLen(b),0):(parseInt(p.weken)||0)}
+function period(){
+  const tot=totalWeeks(),has=!!parseD(S.start);
+  let w=1,note="";
+  if(has){
+    const diff=Math.round((today0()-parseD(S.start))/864e5);
+    w=Math.floor(diff/7)+1;
+    if(w<1){note="Start over "+(-diff)+(diff===-1?" dag":" dagen");w=1}
+    else if(tot&&w>tot){note="Schema afgerond";w=tot}
+  }else note="Stel je startdatum in";
+  let blok=0,week=w,off=0;
+  if(hasBlokken()){
+    const B=PLAN().blokken;let rem=w;
+    for(let i=0;i<B.length;i++){const len=blokLen(B[i]);if(rem<=len||i===B.length-1){blok=i+1;week=rem;break}rem-=len;off+=len}
+  }
+  return{blok,week,abs:w,tot,note,has,off};
+}
+function setStart(v){if(parseD(v)){S.start=v;save();render()}}
+function setStartParts(){
+  const y=+$("#sy").value,m=+$("#sm").value,dm=new Date(y,m,0).getDate(),d=Math.min(+$("#sd").value,dm);
+  setStart(y+"-"+pad(m)+"-"+pad(d));
+}
+function dateSelect(){
+  const cur=parseD(S.start)||today0(),y0=today0().getFullYear();
+  const MN=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+  const ys=[];for(let y=y0-2;y<=y0+3;y++)ys.push(y);if(!ys.includes(cur.getFullYear()))ys.push(cur.getFullYear());ys.sort();
+  const opt=(v,t,sel)=>`<option value="${v}" ${sel?"selected":""}>${t}</option>`;
+  return `<div class="dsel">
+    <select class="ds" id="sd" aria-label="Dag" onchange="setStartParts()">${Array.from({length:31},(_,i)=>opt(i+1,i+1,i+1===cur.getDate())).join("")}</select>
+    <select class="ds" id="sm" aria-label="Maand" onchange="setStartParts()">${MN.map((n,i)=>opt(i+1,n,i===cur.getMonth())).join("")}</select>
+    <select class="ds" id="sy" aria-label="Jaar" onchange="setStartParts()">${ys.map(y=>opt(y,y,y===cur.getFullYear())).join("")}</select></div>`;
+}
+function ctx(){
+  const p=period(),a=adaptOn();
+  return Object.assign(p,{deload:a&&(p.week===4||p.week===8),instap:a&&p.blok===1&&p.week<=2,taper:a&&p.blok===3&&p.week>=7});
+}
+function phase(c){if(!adaptOn())return "";const a=[];if(c.instap)a.push("instap");if(c.deload)a.push("deload");if(c.taper)a.push("taper");if(!a.length)a.push("opbouw");return a.join(" + ")}
+function pLabel(){
+  const c=ctx();
+  if(hasBlokken())return `Blok ${c.blok} · week ${c.week}`+(adaptOn()?" · "+phase(c):"");
+  return `Week ${c.abs}`+(c.tot?` van ${c.tot}`:"");
+}
+
+const PACE_INT={1:"4:15–4:25",2:"4:05–4:10",3:"3:55–4:00"},PACE_TEMPO={1:"4:35–4:45",2:"4:15–4:20",3:"4:15–4:20"};
+function scale(str,flo,fhi,step){
+  const m=String(str).match(/(\d+(?:,\d+)?)\s*–\s*(\d+(?:,\d+)?)/);if(!m)return str;
+  const a=parseFloat(m[1]),b=parseFloat(m[2]),r=x=>step===5?Math.round(x/5)*5:Math.round(x);
+  const lo=r(a*flo),hi=r(b*fhi);return lo===hi?String(lo):lo+"–"+hi;
+}
+function stat(s,l,v){const x=s.stats.find(a=>a[0]===l);if(x)x[1]=v}
+function step(s,l,v){const x=s.steps.find(a=>a[0]===l);if(x)x[1]=v}
+function cardioMod(s,c){
+  const f=c.deload?[.7,.75]:c.taper?[.7,.7]:null,ban=[];
+  if(c.deload)ban.push("Deload-week: weekvolume −25–30%. Korte prikkels blijven, op halve duur.");
+  else if(c.taper)ban.push("Taper: weekvolume −30%, intensiteit blijft.");
+  if(s.id==="c-ma"){
+    const dist=c.blok===1?800:1000;
+    let n=c.blok===1?(c.instap?4:6):5;
+    if(c.deload)n=Math.ceil(n/2);else if(c.taper)n=Math.round(n*.7);
+    stat(s,"Tempo intervallen",PACE_INT[c.blok]+" /km");
+    step(s,"Kern",`${n} × ${dist} m`+(c.instap?" (instapweken)":""));
+    if(c.deload||c.taper)s.dur="korter dan normaal";
+    if(c.blok>1)ban.push("Aantal herhalingen is een richtwaarde: het schema geeft alleen afstand en tempo.");
+  }
+  if(s.id==="c-vr"){
+    stat(s,"Tempo kern",PACE_TEMPO[c.blok]+" /km");
+    let k=c.instap?"2 × 10 min (instapweken, bouw daarna op)":"2 × 12 min. Bouw op richting 25 min aan één stuk";
+    if(c.deload)k="1 × 12 min (halve duur)";else if(c.taper)k="2 × 8 min";
+    step(s,"Kern",k);
+    if(c.deload||c.taper)s.dur="korter dan normaal";
+    if(c.blok===3)ban.push("Het tempo voor Blok 3 staat niet apart in het schema: het tempo van Blok 2 is aangehouden.");
+  }
+  if(s.id==="c-do"&&f){s.dur=scale(s.dur,f[0],f[1],5)+" min";stat(s,"Afstand",scale(s.stats[0][1],f[0],f[1])+" km")}
+  if(s.id==="c-za"){
+    if(f){s.dur=scale(s.dur,f[0],f[1],5)+" min";stat(s,"Afstand",scale(s.stats[0][1],f[0],f[1])+" km")}
+    else if(c.instap){s.dur="55–60 min";ban.push("Instapweken: begin op 55–60 min.")}
+  }
+  if(c.instap&&(s.id==="c-ma"||s.id==="c-vr"))ban.push("Instapweken: ~26–28 km per week.");
+  s.ban=ban;
+}
+function krachtMod(s,c){
+  const ban=[];
+  if(c.blok===2&&s.id==="k-lo"&&!c.deload)ban.push("Blok 2: intensieve plyo. Standing Broad Jump en Box Jump zijn vervangen door Single-Leg Hop en Depth Drop.");
+  if(c.blok===2&&s.id!=="k-lo")ban.push("Blok 2: bovenlichaam op 85–90% van het volume.");
+  if(c.blok===3)ban.push("Blok 3: onderhoud. Ankers op 2 sets @ RIR 2–3, plyo scherp met lager volume.");
+  if(c.deload)ban.push("Deload: halve werksets op hetzelfde gewicht, RIR 3. Geen intensieve sprongen.");
+  const mod=e=>{
+    e=e.slice();
+    const plyo=e[2].startsWith("Plyo"),base=parseInt(e[3]);
+    if(c.blok===2&&s.id==="k-lo"&&e[0]==="2"){e[1]="Single-Leg Hop (horizontaal)";e[2]="Plyometrie (intensief)";e[4]="3 per been";e[7]="Maximale afzet, volledige reset. Stop zodra de afzetsnelheid daalt.";e[8]=1}
+    if(c.blok===2&&s.id==="k-lo"&&e[0]==="3"){e[1]="Depth Drop";e[2]="Plyometrie (intensief)";e[4]="3";e[7]="Zacht landen, direct maximaal afzetten. Stop zodra de afzetsnelheid daalt.";e[8]=1}
+    if(c.blok===3&&!c.deload){
+      if(e[2].startsWith("Primair")||e[2].startsWith("Max")){e[3]="2";e[5]="RIR 2–3";e[8]=1}
+      else if(plyo&&base>2){e[3]=String(base-1);e[8]=1}
+    }
+    if(c.deload){
+      if(plyo){if(e[0]!=="1")return null;e[3]="2";e[5]="Licht";e[7]="Alleen als warming-up. De overige sprongen vervallen in deload.";e[8]=1}
+      else{e[3]=String(Math.max(1,Math.ceil(base/2)));e[5]="RIR 3"}
+    }
+    return e;
+  };
+  s.blocks.forEach(b=>{b.ex=b.ex.map(e=>e.ss?{ss:e.ss.map(mod).filter(Boolean)}:mod(e)).filter(Boolean)});
+  s.ban=ban;
+}
+
+let CARDIO,KRACHT,ALL,WEEK;
+function refresh(){
+  const p=PLAN(),c=ctx();
+  CARDIO=JSON.parse(JSON.stringify(p.cardio));KRACHT=JSON.parse(JSON.stringify(p.kracht));
+  if(adaptOn()){CARDIO.forEach(s=>cardioMod(s,c));KRACHT.forEach(s=>krachtMod(s,c))}
+  ALL=[...CARDIO,...KRACHT];
+  WEEK=DAYS.map((_,i)=>ALL.filter(s=>s.day===i).sort((a,b)=>(a.when==="Ochtend"?0:1)-(b.when==="Ochtend"?0:1)));
+}
+const byId=id=>ALL.find(s=>s.id===id);
+function dayLoad(i){const b=PLAN().belasting;if(b&&b[i])return b[i];return WEEK[i].length?"e":"r"}
+
+/* ================= AFVINKEN ================= */
+function weekKey(){const d=today0();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
+const dk=id=>weekKey()+"|"+id;
+const isDone=id=>!!S.done[dk(id)];
+function toggleDone(id,ev){
+  if(ev)ev.stopPropagation();
+  if(S.done[dk(id)])delete S.done[dk(id)];else S.done[dk(id)]=1;
+  const lim=new Date(today0());lim.setDate(lim.getDate()-112);const ls=iso(lim);
+  Object.keys(S.done).forEach(k=>{if(k.split("|")[0]<ls)delete S.done[k]});
+  save();render();
+}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const todayIdx=(new Date().getDay()+6)%7;
+let selDay=todayIdx;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2400)}
+function dateOf(i){const d=today0();d.setDate(d.getDate()-todayIdx+i);return d}
+const exCount=s=>(s.blocks||[]).reduce((a,b)=>a+(b.ex||[]).reduce((x,e)=>x+(e.ss?e.ss.length:1),0),0);
+
+/* ================= VIEWS ================= */
+function ck(id){return `<span class="ck ${isDone(id)?"on":""}" role="checkbox" aria-checked="${isDone(id)}" aria-label="Gedaan" onclick="toggleDone('${id}',event)"></span>`}
+function sessRow(s){
+  const meta=`${DAYS[s.day]} · ${s.when.toLowerCase()}${s.sub?" · "+s.sub:""}`;
+  return `<div class="row tap ${isDone(s.id)?"isdone":""}" onclick="nav('detail','${s.id}')">${ck(s.id)}<div class="main"><div class="t">${esc(s.title)}</div><div class="s">${esc(meta)}</div></div><span class="r">${esc(s.dur||"")}</span><i class="chev"></i></div>`;
+}
+function durParts(d){const m=String(d||"").match(/^([\d–~,.\-]+)\s*(min|uur|km|u)?$/i);return m?[m[1],(m[2]||"").toUpperCase()]:[String(d||""),""]}
+function sessCard(s){
+  const k=s.id[0]==="k";
+  let v,u;
+  if(k){v=String(exCount(s));u="Oefeningen"}else{[v,u]=durParts(s.dur)}
+  const col=k?"#aab3be":"var(--acc)";
+  return `<div class="act ${isDone(s.id)?"isdone":""}" onclick="nav('detail','${s.id}')"><i class="bar" style="background:${col}"></i>
+   <div class="am"><small>${esc(k?"Kracht":(s.type||"Cardio"))} · ${esc((s.when||"").toLowerCase())}</small><div class="sc-title">${esc(s.title)}</div>${s.sub?`<span>${esc(s.sub)}</span>`:""}</div>
+   <div class="av"><b ${v.length>8?'style="font-size:14px;max-width:96px"':""}>${esc(v)}</b><small>${esc(u)}</small></div>${ck(s.id)}</div>`;
+}
+function ring(val,max,color,label,txt,unit){
+  const r=34,c=2*Math.PI*r,f=max?Math.min(1,val/max):0;
+  return `<div class="rg"><div class="rw"><svg viewBox="0 0 84 84"><circle class="rt" cx="42" cy="42" r="${r}"/><circle class="rv" cx="42" cy="42" r="${r}" style="stroke:${color};stroke-dasharray:${c};stroke-dashoffset:${c*(1-f)}"/></svg><b>${esc(txt)}${unit?`<small>${esc(unit)}</small>`:""}</b></div><span>${esc(label)}</span></div>`;
+}
+function selectDay(i){selDay=i;render()}
+function viewHome(){
+  const c=ctx(),user=PLAN().gebruiker||"";
+  const total=ALL.length,doneN=ALL.filter(s=>isDone(s.id)).length;
+  const types=[...new Set(CARDIO.map(s=>s.type).filter(Boolean))].join(" & ");
+  const sd=WEEK[selDay],d=dateOf(selDay),r=PLAN().rust||{};
+  const rings=[ring(doneN,total,"var(--grn)","Sessies",String(doneN),"/"+total)];
+  if(c.has){
+    if(c.tot)rings.push(ring(c.abs,c.tot,"var(--acc)","Periode",String(c.abs),"/"+c.tot));
+    else rings.push(ring(0,0,"var(--acc)","Week",String(c.abs),""));
+    if(hasBlokken()){const len=blokLen(PLAN().blokken[c.blok-1]);rings.push(ring(c.week,len,"var(--ink)","Blok "+c.blok,String(c.week),"/"+len))}
+  }else rings.push(ring(0,0,"var(--acc)","Periode","–",""));
+  const chipTxt=c.has?pLabel():"Startdatum instellen";
+  const dl=dayLoad(selDay);
+  return `<div class="fade">${user?`<p class="eyebrow">${esc(user)}</p>`:""}<h1>${selDay===todayIdx?"Vandaag":DAYS[selDay]}</h1>
+  <div class="chip" onclick="nav('periode')"><i></i>${esc(chipTxt)}${c.has&&c.note?` <em>${esc(c.note)}</em>`:""}</div>
+  <div class="rings">${rings.join("")}</div>
+  <div class="strip">${DAYS.map((_,i)=>`<button class="dy ${i===selDay?"on":""} ${i===todayIdx?"today":""}" onclick="selectDay(${i})"><small>${SHORT[i]}</small><b>${dateOf(i).getDate()}</b><span class="dots">${WEEK[i].map(s=>`<i class="${isDone(s.id)?"f":""}"></i>`).join("")}</span></button>`).join("")}</div>
+  <div class="dayhead"><b>${d.toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"})}</b><span class="load ${dl}">${LOADTXT[dl]}</span></div>
+  ${sd.length?sd.map(sessCard).join(""):`<div class="rest"><b>Rustdag</b><p>${esc(r.activiteit||"Geen training gepland.")}</p>${r.focus?`<p>${esc(r.focus)}</p>`:""}</div>`}
+
+  <h2 class="sec">Schema’s</h2>
+  <div class="tiles">
+    <button class="tile" onclick="nav('cardio')"><b>${CARDIO.length}</b><span>Cardio</span><small>${esc(types||"Cardio")}</small></button>
+    <button class="tile" onclick="nav('kracht')"><b>${KRACHT.length}</b><span>Kracht</span><small>${esc(KRACHT.map(s=>s.title).join(" · "))}</small></button>
+  </div></div>`;
+}
+function viewCardio(){
+  return `<div class="fade"><h1>Cardio</h1><p class="lead">${esc(pLabel())}</p>
+  <div class="list">${CARDIO.map(sessRow).join("")||'<div class="step">Geen cardiosessies in dit schema.</div>'}</div></div>`;
+}
+function viewKracht(){
+  return `<div class="fade"><h1>Kracht</h1><p class="lead">${esc(pLabel())}</p>
+  <div class="list">${KRACHT.map(sessRow).join("")||'<div class="step">Geen krachtsessies in dit schema.</div>'}</div></div>`;
+}
+function exRow(e){
+  return `<div class="ex"><span class="nr">${esc(e[0])}</span><span class="nm">${esc(e[1])}</span><span class="sr">${esc(e[3])} × ${esc(e[4])}</span>
+  <span class="mt">${e[8]?`<span class="chg">Aangepast</span> · `:""}${esc(e[2])} · ${esc(e[5])} · Rust ${esc(e[6])}</span><span class="nt">${esc(e[7])}</span></div>`;
+}
+function banHtml(s){return s.ban&&s.ban.length?`<div class="ban"><small>Deze periode</small>${s.ban.map(x=>`<div>${esc(x)}</div>`).join("")}</div>`:""}
+function detailKracht(s){
+  let h=`<p class="eyebrow">${DAYS[s.day]} · ${esc((s.when||"").toLowerCase())}${s.dur?" · "+esc(s.dur):""}</p><h1>${esc(s.title)}</h1><p class="lead">${esc(s.sub||"")}</p>`;
+  h+=banHtml(s);
+  if(s.pre)h+=`<div class="list" style="margin-top:14px"><div class="step"><small>Voorbereiding</small>${esc(s.pre.replace(/^Warming-up:\s*/,""))}</div></div>`;
+  (s.blocks||[]).forEach(b=>{
+    h+=`<div class="blk">${b.t?`<h3>${esc(b.t)}</h3>`:""}${b.n?`<p>${esc(b.n)}</p>`:""}`;
+    let open=[];
+    const flush=()=>{if(open.length){h+=`<div class="list">${open.join("")}</div>`;open=[]}};
+    (b.ex||[]).forEach(e=>{
+      if(e.ss){flush();h+=`<div class="ss"><div class="sshead">Superset</div>${e.ss.map(exRow).join("")}</div>`}
+      else open.push(exRow(e));
+    });
+    flush();h+=`</div>`;
+  });
+  return h;
+}
+function detailCardio(s){
+  const m=[["Duur",s.dur],...(s.stats||[])].filter(x=>x[1]);
+  return `<p class="eyebrow">${DAYS[s.day]} · ${esc((s.when||"").toLowerCase())} · ${esc(s.type||"")}</p><h1>${esc(s.title)}</h1><p class="lead">${esc(s.sub||"")}</p>
+  ${banHtml(s)}
+  <div class="metrics" style="margin-top:14px">${m.map((x,i)=>`<div class="metric ${String(x[1]).length>20?"wide":""}"><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join("")}</div>
+  ${(s.steps||[]).length?`<h2 class="sec">Opbouw</h2><div class="steps">${s.steps.map(x=>`<div class="stp"><div><small>${esc(x[0])}</small><div>${esc(x[1])}</div></div></div>`).join("")}</div>`:""}
+  ${s.note?`<p class="foot">${esc(s.note)}</p>`:""}`;
+}
+function viewDetail(id){
+  const s=byId(id);if(!s)return viewHome();
+  const d=isDone(id);
+  return `<button class="back glass" onclick="back()">Terug</button><div class="fade">${s.id[0]==="k"?detailKracht(s):detailCardio(s)}
+  <button class="btn ${d?"alt":""}" onclick="toggleDone('${id}')">${d?"Gedaan · tik om te herstellen":"Markeer als gedaan"}</button></div>`;
+}
+
+function viewPeriode(){
+  const c=ctx(),p=PLAN(),B=p.blokken||[];
+  let off=0;
+  const tl=hasBlokken()?B.map((b,bi)=>{
+    const len=blokLen(b),o=off;off+=len;
+    const cells=Array.from({length:len},(_,i)=>{
+      const abs=o+i+1,w=i+1,st=!c.has?"":abs<c.abs?"p":abs===c.abs?"n":"";
+      const dl=adaptOn()&&(w===4||w===8)?" d":"";
+      return `<div class="cell ${st}${dl}">${abs}</div>`;
+    }).join("");
+    return `<div class="tlb"><div class="tl"><b>Blok ${b.n}${bi===c.blok-1&&c.has?`<i class="tag">Nu</i>`:""}</b><span>${esc(b.focus||"")}</span></div><div class="tlr" style="grid-template-columns:repeat(${Math.min(len,8)},1fr)">${cells}</div></div>`;
+  }).join("")+(adaptOn()?`<div class="legend"><span><i style="background:var(--acc)"></i>nu</span><span><i style="background:var(--acc2)"></i>voorbij</span><span><i style="border:1.5px dashed #6a6a72"></i>deload</span></div>`:""):"";
+  const bl=hasBlokken()?(B[c.blok-1]||B[0]):null;
+  const lines=bl?[["Doel 5 km",bl.goal],["Weekvolume",bl.km],["Hardlopen",bl.run],["Kracht & plyo",bl.kr]].filter(x=>x[1]):[];
+  const fl=[];
+  if(c.instap)fl.push(["Instapweken","~26–28 km/week: 4 × 800 m (ma), 2 × 10 min tempo (vr), 55 min long run (za)"]);
+  if(c.deload)fl.push(["Deload","Hardlopen −25–30%, plyo alleen lichte pogo hops, kracht op halve sets met RIR 3"]);
+  if(c.taper)fl.push(["Taper","Weekvolume −30%, intensiteit blijft"]);
+  return `<button class="back glass" onclick="back()">Terug</button><div class="fade"><p class="eyebrow">${esc(p.naam||"")}</p><h1>Periode</h1>
+  ${c.has?`<div class="big"><b>${c.abs}</b><span>${c.tot?`van ${c.tot} weken`:"weken bezig"}${c.note?" · "+esc(c.note):""}</span></div><p class="lead">${esc(pLabel())}</p>`:`<p class="lead">Stel in wanneer je schema begint. De app houdt daarna zelf bij in welke week en welk blok je zit.</p>`}
+  <div class="list"><div class="step"><small>Week 1 begint</small>${dateSelect()}</div></div>
+  <p class="foot">Kies bij voorkeur een maandag. Cardio en Kracht passen zich elke week vanzelf aan.</p>
+  ${tl?`<h2 class="sec">Overzicht</h2>${tl}`:""}
+  ${lines.length?`<h2 class="sec">${esc(bl.focus||"Dit blok")}</h2><div class="list">${lines.map(x=>`<div class="step"><small>${x[0]}</small>${esc(x[1])}</div>`).join("")}</div>`:""}
+  ${fl.length?`<h2 class="sec">Deze week</h2><div class="list">${fl.map(x=>`<div class="step"><small>${x[0]}</small>${esc(x[1])}</div>`).join("")}</div>`:""}
+  </div>`;
+}
+
+function infoRows(rows){
+  return `<div class="list">${rows.map(r=>String(r[1]).length>46?`<div class="step"><small>${esc(r[0])}</small>${esc(r[1])}</div>`:`<div class="kv"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join("")}</div>`;
+}
+function viewInfo(){
+  const p=PLAN(),c=ctx();
+  const secs=(p.info||[]).map((sec,i)=>{
+    let body="";
+    if(sec.blokken&&hasBlokken()){
+      body=p.blokken.map((b,bi)=>`<div class="list" style="margin-bottom:12px"><div class="kv" style="padding-bottom:4px"><span style="color:var(--ink);font-weight:680">Blok ${b.n} · week ${esc(b.w||"")}${bi===c.blok-1&&c.has?`<i class="tag">Nu</i>`:""}</span><span>${esc(b.goal||"")}</span></div>
+        <div class="step" style="padding-top:0"><small>${esc(b.focus||"")}</small></div>
+        ${b.km?`<div class="step"><small>Weekvolume</small>${esc(b.km)}</div>`:""}${b.run?`<div class="step"><small>Hardlopen</small>${esc(b.run)}</div>`:""}${b.kr?`<div class="step"><small>Kracht & plyo</small>${esc(b.kr)}</div>`:""}</div>`).join("");
+    }else if(sec.blokken)return "";
+    else if(sec.punten)body=`<div class="list"><ul>${sec.punten.map(t=>{const k=t.indexOf(":");return k>0&&k<40?`<li><b>${esc(t.slice(0,k+1))}</b>${esc(t.slice(k+1))}</li>`:`<li>${esc(t)}</li>`}).join("")}</ul></div>`;
+    else body=infoRows(sec.rijen||[]);
+    return `<h2 class="sec" ${i===0?'style="margin-top:0"':""}>${esc(sec.titel)}</h2>${body}`;
+  }).join("");
+  return `<div class="fade"><p class="eyebrow">${esc(p.profiel||p.naam||"")}</p><h1>Info</h1><p class="lead">${esc(p.naam||"Schema")}</p>
+  <div class="list"><div class="row tap" onclick="nav('schema')"><div class="main"><div class="t">Schema beheren</div><div class="s">${S.plan?"Eigen schema geladen":"Standaard schema"} · delen of laden</div></div><i class="chev"></i></div></div>
+  <div style="height:26px"></div>${secs}</div>`;
+}
+
+/* ================= SCHEMA DELEN / LADEN ================= */
+function normPlan(o){
+  if(!o||typeof o!=="object")throw "Dit is geen schema.";
+  if(!Array.isArray(o.cardio)||!Array.isArray(o.kracht))throw "Het schema mist de lijsten ‘cardio’ en ‘kracht’.";
+  const str=x=>x==null?"":String(x);
+  const ex=a=>Array.from({length:8},(_,i)=>str((a||[])[i]));
+  const used=new Set();
+  const id=(s,pre,i)=>{let v=str(s.id);if(!v.startsWith(pre))v=pre+(v||i);while(used.has(v))v+="x";used.add(v);return v};
+  const day=s=>{const d=parseInt(s.day);if(!(d>=0&&d<=6))throw "Sessie ‘"+str(s.title)+"’ heeft geen geldige dag (0 = maandag … 6 = zondag).";return d};
+  const cardio=o.cardio.map((s,i)=>({id:id(s,"c-",i),day:day(s),when:str(s.when)||"Dag",type:str(s.type)||"Cardio",title:str(s.title)||"Sessie",sub:str(s.sub),dur:str(s.dur),
+    stats:(s.stats||[]).map(a=>[str(a[0]),str(a[1])]),steps:(s.steps||[]).map(a=>[str(a[0]),str(a[1])]),note:str(s.note)}));
+  const kracht=o.kracht.map((s,i)=>({id:id(s,"k-",i),day:day(s),when:str(s.when)||"Dag",title:str(s.title)||"Training",sub:str(s.sub),dur:str(s.dur),pre:str(s.pre),
+    blocks:(s.blocks||[]).map(b=>({t:str(b.t),n:str(b.n),ex:(b.ex||[]).map(e=>e&&e.ss?{ss:e.ss.map(ex)}:ex(e))}))}));
+  let blokken=null;
+  if(Array.isArray(o.blokken)&&o.blokken.length>=1&&o.blokken.length<=8){
+    let off=0;
+    blokken=o.blokken.map((b,i)=>{const n=Math.max(1,Math.min(52,parseInt(b.weken)||8));const w=(off+1)+"–"+(off+n);off+=n;
+      return{n:i+1,weken:n,w,focus:str(b.focus),km:str(b.km),run:str(b.run),kr:str(b.kr),goal:str(b.goal)}});
+  }
+  const adapt=o.adapt==="hybride-v1"&&!!blokken&&blokken.length===3&&blokken.every(b=>b.weken===8)&&["c-ma","c-vr","c-do","c-za","k-lo"].every(x=>used.has(x));
+  const info=(o.info||[]).map(s=>s.blokken?{titel:str(s.titel),blokken:true}:s.punten?{titel:str(s.titel),punten:s.punten.map(str)}:{titel:str(s.titel),rijen:(s.rijen||[]).map(a=>[str(a[0]),str(a[1])])});
+  return {v:1,naam:str(o.naam)||"Eigen schema",gebruiker:str(o.gebruiker),profiel:str(o.profiel),adapt,weken:blokken?0:(parseInt(o.weken)||0),
+    belasting:Array.isArray(o.belasting)&&o.belasting.length===7?o.belasting.map(x=>["h","e","r"].includes(x)?x:"e"):null,
+    rust:o.rust&&typeof o.rust==="object"?{activiteit:str(o.rust.activiteit),focus:str(o.rust.focus)}:null,
+    blokken,cardio,kracht,info};
+}
+function exportObj(){const p=PLAN(),o=JSON.parse(JSON.stringify(p));if(p.adapt)o.adapt="hybride-v1";else delete o.adapt;return o}
+const b64u=u8=>{let s="";u8.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unb64u=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function pack(str){const cs=new CompressionStream("deflate-raw"),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();return b64u(new Uint8Array(await new Response(cs.readable).arrayBuffer()))}
+async function unpack(t){const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(unb64u(t));w.close();return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer())}
+function copyText(t,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),()=>prompt("Kopieer handmatig:",t));
+  else prompt("Kopieer handmatig:",t);
+}
+async function shareLink(){
+  try{
+    const code=await pack(JSON.stringify(exportObj()));
+    const url=location.origin+location.pathname+"#schema="+code;
+    if(navigator.share){try{await navigator.share({title:PLAN().naam,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+    copyText(url,"Schema-link gekopieerd");
+  }catch(e){alert("Een link maken lukt niet in deze browser. Gebruik ‘Exporteer als bestand’ of ‘Kopieer als tekst’.")}
+}
+function exportFile(){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(exportObj(),null,1)],{type:"application/json"}));
+  a.download="schema-"+(PLAN().naam||"schema").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".json";
+  document.body.appendChild(a);a.click();a.remove();
+}
+function copyJson(){copyText(JSON.stringify(exportObj()),"Schema gekopieerd")}
+function loadPlanObj(o){
+  let p;try{p=normPlan(o)}catch(e){alert(String(e));return false}
+  if(!confirm("Schema ‘"+p.naam+"’ laden? Je huidige schema wordt vervangen. Je afgevinkte sessies en startdatum blijven staan."))return false;
+  S.plan=p;save();stack=[{v:"schema"}];render();toast("Schema geladen");return true;
+}
+function importText(t){let o;try{o=JSON.parse(t)}catch(e){alert("Dit is geen geldig schema (JSON).");return}loadPlanObj(o)}
+function importFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f);inp.value=""}
+function resetPlan(){if(confirm("Terug naar het standaard schema?")){S.plan=null;save();render();toast("Standaard schema hersteld")}}
+function viewSchema(){
+  const p=PLAN();
+  return `<button class="back glass" onclick="back()">Terug</button><div class="fade"><h1>Schema</h1><p class="lead">${esc(p.naam)}${S.plan?"":" · standaard"}</p>
+  <h2 class="sec" style="margin-top:0">Delen</h2>
+  <div class="list"><div class="row tap" onclick="shareLink()"><div class="main"><div class="t">Deel schema-link</div><div class="s">Wie de link opent, kan het schema met één tik laden</div></div><i class="chev"></i></div>
+   <div class="row tap" onclick="exportFile()"><div class="main"><div class="t">Exporteer als bestand</div><div class="s">.json, om te bewaren of te versturen</div></div><i class="chev"></i></div>
+   <div class="row tap" onclick="copyJson()"><div class="main"><div class="t">Kopieer als tekst</div></div><i class="chev"></i></div></div>
+  <h2 class="sec">Laden</h2>
+  <div class="list"><div class="step"><small>Bestand kiezen</small><input type="file" accept=".json,application/json" onchange="importFile(this)"></div>
+   <div class="step"><small>Of plak de schema-tekst</small><textarea id="imp" placeholder="{ … }"></textarea><button class="btn alt" style="margin-top:12px" onclick="importText($('#imp').value)">Laden</button></div></div>
+  <p class="foot">Een geladen schema wordt getoond zoals het is. De automatische aanpassingen per blok (tempo’s, deload, taper) werken alleen bij het hybride-schema van Bryan en kopieën daarvan. De weekteller werkt bij elk schema.</p>
+  ${S.plan?`<div class="list" style="margin-top:18px"><div class="row tap" onclick="resetPlan()"><div class="main"><div class="t" style="color:#ff6b61">Standaard schema herstellen</div></div></div></div>`:""}
+  </div>`;
+}
+
+/* ================= NAVIGATIE ================= */
+let stack=[{v:"home"}],hist=false;
+function cur(){return stack[stack.length-1]}
+function nav(v,id){
+  if(v==="home"||v==="cardio"||v==="kracht"||v==="info")stack=[{v}];
+  else stack.push({v,id});
+  try{history.pushState(null,"");hist=true}catch(e){}
+  render();window.scrollTo(0,0);
+}
+function back(){if(hist)history.back();else popStack()}
+function popStack(){if(stack.length>1){stack.pop();render();window.scrollTo(0,0)}}
+window.addEventListener("popstate",popStack);
+function activeTab(){
+  const c=cur();
+  if(c.v==="detail")return byId(c.id)&&byId(c.id).id[0]==="k"?"kracht":"cardio";
+  if(c.v==="periode")return "home";
+  if(c.v==="schema")return "info";
+  return c.v;
+}
+const TABS=[["home","Overzicht"],["cardio","Cardio"],["kracht","Kracht"],["info","Info"]];
+function render(){
+  refresh();
+  const c=cur(),t=activeTab();
+  $("#nav").innerHTML=TABS.map(x=>`<button class="${t===x[0]?"on":""}" onclick="nav('${x[0]}')">${x[1]}</button>`).join("");
+  $("#app").innerHTML=({home:viewHome,cardio:viewCardio,kracht:viewKracht,info:viewInfo,detail:()=>viewDetail(c.id),periode:viewPeriode,schema:viewSchema})[c.v]();
+}
+render();
+/* schema-link bij openen */
+(async function(){
+  const h=location.hash;
+  if(!h.startsWith("#schema="))return;
+  const code=h.slice(8);
+  try{history.replaceState(null,"",location.pathname)}catch(e){}
+  try{loadPlanObj(JSON.parse(await unpack(code)))}catch(e){alert("Deze schema-link is ongeldig of onvolledig.")}
+})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+
+</script>
+</body>
+</html>
